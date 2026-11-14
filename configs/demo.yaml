@@ -1,0 +1,23 @@
+# Short, fast configuration for synthetic smoke tests only.
+seed: 42
+lemmatize: false
+word2vec:
+  vector_size: 100
+  window: 5
+  min_count: 2
+  epochs: 5
+  sg: 1
+clustering:
+  k_min: 2
+  k_max: 10
+  embedding_weight: 0.75
+  title_weight: 0.25
+  fixed_k: null
+lda:
+  topic_min: 2
+  topic_max: 3
+  passes: 2
+  min_documents: 12
+  max_documents: 150
+  min_word_count: 1
+  top_n: 12

@@ -1,0 +1,23 @@
+# Defaults for a reviewable exploratory reconstruction, NOT the authors' original config.
+seed: 42
+lemmatize: false          # Requires: python -m nltk.downloader wordnet
+word2vec:
+  vector_size: 100
+  window: 5
+  min_count: 3
+  epochs: 12
+  sg: 1                  # 1=skip-gram, 0=CBOW
+clustering:
+  k_min: 2
+  k_max: 10
+  embedding_weight: 0.75
+  title_weight: 0.25
+  fixed_k: null           # Set to 7 to compare a published seven-group solution.
+lda:
+  topic_min: 2
+  topic_max: 14          # The published paper explores 2–14.
+  passes: 4
+  min_documents: 30
+  max_documents: 1500    # Per cluster. Set null for full corpus (slower).
+  min_word_count: 2
+  top_n: 12

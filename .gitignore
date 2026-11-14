@@ -1,0 +1,20 @@
+# Data and generated outputs are not tracked.
+data/raw/
+data/interim/
+data/processed/
+reports/
+*.csv
+*.parquet
+*.pkl
+*.model
+*.npy
+
+# Local Python state
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+.env
+.DS_Store
