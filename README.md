@@ -1,6 +1,11 @@
 
 # VR 사용자 경험 분석 및 UX 인사이트 도출
 
+**Published Paper:** [Analyzing VR Game User Experience by Genre: A Text-Mining Approach on Meta Quest Store Reviews](https://www.mdpi.com/2079-9292/13/19/3913)
+
+**Journal:** Electronics, 2024, 13(19), 3913  
+**DOI:** [10.3390/electronics13193913](https://doi.org/10.3390/electronics13193913)
+
 ### Analyzing VR Game User Experience by Genre
 
 Meta Quest Store의 사용자 리뷰를 수집·정제하고, 텍스트 마이닝을 활용해 VR 콘텐츠의 장르별 사용자 경험(UX)을 분석한 연구 프로젝트입니다.
