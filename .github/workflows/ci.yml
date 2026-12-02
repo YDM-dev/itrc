@@ -17,8 +17,9 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Unit tests
         run: pytest -q
-      - name: Smoke test (EDA + baseline)
+      - name: Smoke test (EDA, baseline, model)
         run: |
           python scripts/make_demo_data.py --output data/raw/demo_reviews.csv
           vrux eda --input data/raw/demo_reviews.csv --output reports/demo
           vrux baseline --input data/raw/demo_reviews.csv --output reports/demo
+          vrux model --input data/raw/demo_reviews.csv --output reports/demo --config configs/demo.yaml

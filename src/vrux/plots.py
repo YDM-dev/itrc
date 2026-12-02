@@ -44,6 +44,12 @@ def lda_diagnostics(metrics: pd.DataFrame, output_dir: Path) -> None:
             marker="s", linestyle="--", label="held-out perplexity",
         )
         right.set_ylabel("Held-out perplexity (lower generally better)")
+        selected = subset.loc[subset["selected"], "topics"]
+        if not selected.empty:
+            left.axvline(selected.iloc[0], color="gray", linestyle=":", label=f"selected={selected.iloc[0]}")
+        handles, labels = left.get_legend_handles_labels()
+        other_handles, other_labels = right.get_legend_handles_labels()
+        left.legend(handles + other_handles, labels + other_labels, loc="best", fontsize=8)
         left.set_title(f"Topic selection diagnostics: cluster {cluster_id}")
         fig.tight_layout()
         fig.savefig(output_dir / f"lda_cluster_{cluster_id}.png", dpi=150)

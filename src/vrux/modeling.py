@@ -158,6 +158,10 @@ def model_topics(
     For any publication, examine top words and representative documents manually.
     """
     cfg = settings["lda"]
+    overrides = {int(key): int(value) for key, value in (cfg.get("fixed_topics") or {}).items()}
+    unknown = set(overrides) - set(grouped_docs)
+    if unknown:
+        raise ValueError(f"Unknown cluster IDs in fixed_topics: {sorted(unknown)}")
     metrics: list[dict[str, Any]] = []
     topics: list[dict[str, Any]] = []
     cluster_info: list[dict[str, Any]] = []
@@ -180,9 +184,9 @@ def model_topics(
             cluster_info.append({"cluster_id": cluster, "status": "too_small_vocabulary", "n_docs": len(documents)})
             continue
 
-        train_corpus = [dictionary.doc2bow(doc) for doc in train]
+        train_corpus = [bow for doc in train if (bow := dictionary.doc2bow(doc))]
         test_corpus = [dictionary.doc2bow(doc) for doc in test]
-        if not any(test_corpus):
+        if not train_corpus or not any(test_corpus):
             cluster_info.append({"cluster_id": cluster, "status": "empty_holdout_corpus", "n_docs": len(documents)})
             continue
 
@@ -211,19 +215,35 @@ def model_topics(
                 "coherence_cv": float(coherence),
                 "heldout_perplexity": perplexity,
                 "n_documents": len(documents),
+                "selected": False,
             })
-            candidates.append((coherence, n, model))
+            if np.isfinite(coherence) and np.isfinite(perplexity):
+                candidates.append((float(coherence), n, model, perplexity))
+        if cluster in overrides and overrides[cluster] not in {item[1] for item in candidates}:
+            raise ValueError(f"fixed_topics[{cluster}]={overrides[cluster]} is not a valid candidate")
         if not candidates:
             cluster_info.append({"cluster_id": cluster, "status": "no_candidate_topics", "n_docs": len(documents)})
             continue
 
-        coherence, n_topics, best = max(candidates, key=lambda item: item[0])
+        if cluster in overrides:
+            coherence, n_topics, best, perplexity = next(
+                item for item in candidates if item[1] == overrides[cluster]
+            )
+            selection = "fixed_topics"
+        else:
+            coherence, n_topics, best, perplexity = max(candidates, key=lambda item: (item[0], -item[1]))
+            selection = "max_coherence"
+        for row in metrics:
+            if row["cluster_id"] == cluster:
+                row["selected"] = row["topics"] == n_topics
         cluster_info.append({
             "cluster_id": cluster,
             "status": "ok",
             "n_docs": len(documents),
             "selected_topics": n_topics,
-            "best_coherence_cv": float(coherence),
+            "selected_coherence_cv": float(coherence),
+            "selected_heldout_perplexity": perplexity,
+            "selection": selection,
         })
         for topic_id in range(n_topics):
             words = best.show_topic(topic_id, topn=int(cfg["top_n"]))
@@ -233,8 +253,12 @@ def model_topics(
                 "topic_words": " | ".join(f"{token}:{weight:.3f}" for token, weight in words),
             })
 
+    selected_clusters = {row["cluster_id"] for row in cluster_info if row["status"] == "ok"}
+    if set(overrides) - selected_clusters:
+        raise ValueError("A fixed_topics cluster could not be modeled")
+
     return (
-        pd.DataFrame(metrics, columns=["cluster_id", "topics", "coherence_cv", "heldout_perplexity", "n_documents"]),
+        pd.DataFrame(metrics, columns=["cluster_id", "topics", "coherence_cv", "heldout_perplexity", "n_documents", "selected"]),
         pd.DataFrame(topics, columns=["cluster_id", "topic_id", "topic_words"]),
-        pd.DataFrame(cluster_info, columns=["cluster_id", "status", "n_docs", "selected_topics", "best_coherence_cv"]),
+        pd.DataFrame(cluster_info, columns=["cluster_id", "status", "n_docs", "selected_topics", "selected_coherence_cv", "selected_heldout_perplexity", "selection"]),
     )

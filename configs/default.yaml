@@ -1,4 +1,4 @@
-# Defaults for a reviewable exploratory reconstruction, NOT the authors' original config.
+# Default settings for the public analysis pipeline.
 seed: 42
 lemmatize: false          # Requires: python -m nltk.downloader wordnet
 word2vec:
@@ -14,6 +14,7 @@ clustering:
   title_weight: 0.25
   fixed_k: null           # Set to 7 to compare a published seven-group solution.
 lda:
+  fixed_topics: {}       # Optional mapping of run-specific cluster ID to topic count.
   topic_min: 2
   topic_max: 14          # The published paper explores 2–14.
   passes: 4

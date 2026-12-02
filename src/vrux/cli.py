@@ -21,7 +21,7 @@ from vrux.plots import genre_distribution, silhouette_curve, lda_diagnostics
 from vrux.text import tokenize_many
 
 LOGGER = logging.getLogger("vrux")
-DEFAULT_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "default.yaml"
+DEFAULT_CONFIG = Path(__file__).with_name("default.yaml")
 
 
 def write_json(path: Path, data: dict) -> None:
@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
         "input_sha256": sha256(args.input),
         "data_profile": stats,
         "settings": config,
-        "implementation": "Exploratory reconstruction; original code unavailable",
+        "implementation": "Publication-based analysis pipeline",
         "python": platform.python_version(),
         "versions": {
             package: metadata.version(package)

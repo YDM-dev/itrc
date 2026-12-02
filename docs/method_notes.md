@@ -1,4 +1,4 @@
-# Method notes — decisions worth defending
+# Method notes
 
 This file is about tradeoffs, not a claim that a more complex pipeline is automatically better.
 
@@ -24,7 +24,7 @@ This repo trains Word2Vec on the **provided review corpus**; that is a reconstru
 
 For each representative group, LDA summarizes repeated word co-occurrences as topics. It is useful for **exploratory interpretation**, not sentiment classification or prediction accuracy. A topic keyword list needs manual checking against review excerpts; there is no such thing as a directly measured “43.8% dissatisfaction rate” just because a topic has 43.8% model weight.
 
-The publication tests 2–14 topics using coherence and perplexity. Here both metrics are exported, with coherence used to nominate an initial topic count. A manual topic review is still necessary.
+The publication tests 2–14 topics using coherence and perplexity. Here both metrics are exported, with coherence used to nominate an initial topic count. After reviewing keywords, a topic count can be specified for each cluster using `lda.fixed_topics`.
 
 ## 5. Normalization: why can 115,531 source rows become 327,320 rows?
 
@@ -37,7 +37,3 @@ A single game may carry several genres. A source review is duplicated across **d
 - Stable qualitative patterns survive modest changes in random seed or hyperparameters.
 - The limitations remain stated: one platform, English reviews, historical snapshot, and potential dependence between expanded rows.
 - Numerical values are shown **only when computed from authorized data** or explicitly cited as publication figures.
-
-## Interview-ready answer, without embellishment
-
-> 당시에는 28개 세부 장르를 사용자 리뷰 특성에 따라 묶고, 각 그룹의 주요 UX 주제를 해석하는 탐색적 연구를 목표로 했습니다. 다만 기본 불만 요인을 찾는 데에는 단순 키워드 빈도 분석만으로도 충분할 수 있다는 지적이 타당합니다. 그래서 재구현할 때는 빈도 분석을 기준선으로 두고, K-means와 LDA가 실제로 추가적인 해석 가치를 주는지 분리해서 확인하도록 정리했습니다. 모델의 복잡성이 결과의 우수성을 보장하지는 않는다고 생각합니다.

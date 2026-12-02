@@ -27,3 +27,30 @@ def test_one_review_is_not_double_counted_within_same_cluster():
     grouped = cluster_documents(expanded, mapping, [["great", "controls"], ["fun", "puzzle"]])
     assert len(grouped[1]) == 1
     assert len(grouped[2]) == 1
+
+
+def test_topic_selection_and_override():
+    from vrux.modeling import model_topics
+
+    docs = [["motion", "tracking", "controls", "movement"] for _ in range(12)]
+    docs += [["music", "rhythm", "beat", "song"] for _ in range(12)]
+    cfg = {"lda": {"topic_min": 2, "topic_max": 3, "passes": 2,
+                   "min_documents": 12, "min_word_count": 1, "top_n": 4}}
+    metrics, topics, overview = model_topics({0: docs}, cfg, 42)
+    row = overview.iloc[0]
+    assert metrics.selected.sum() == 1
+    assert row.selected_coherence_cv == metrics.coherence_cv.max()
+    cfg["lda"]["fixed_topics"] = {0: 3}
+    metrics, topics, overview = model_topics({0: docs}, cfg, 42)
+    assert len(topics) == 3
+    assert overview.iloc[0].selection == "fixed_topics"
+    assert metrics.loc[metrics.selected, "topics"].tolist() == [3]
+    assert np.isfinite(overview.iloc[0].selected_heldout_perplexity)
+
+
+def test_invalid_topic_override():
+    import pytest
+    from vrux.modeling import model_topics
+
+    with pytest.raises(ValueError, match="Unknown cluster IDs"):
+        model_topics({}, {"lda": {"fixed_topics": {2: 3}}}, 42)
